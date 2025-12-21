@@ -9,8 +9,9 @@ export default function CreateServer() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [isoMethod, setIsoMethod] = useState("download"); // "download" or "upload"
-  const [isoFile, setIsoFile] = useState(null);
+  const [isoMethod, setIsoMethod] = useState("download"); // "download" or "local"
+  const [isoPath, setIsoPath] = useState("");
+  const [isoFileName, setIsoFileName] = useState("");
   const [isoUrl, setIsoUrl] = useState("");
   const [formData, setFormData] = useState({
     name: "",
@@ -59,6 +60,18 @@ export default function CreateServer() {
     }));
   };
 
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Get the full path if available, otherwise use filename with a common path
+      const fullPath = file.webkitRelativePath || file.name;
+      setIsoFileName(file.name);
+      // For most browsers, we can only get the filename, so construct the path
+      // User will need to provide full path or we use the Downloads folder as default
+      setIsoPath(`/home/it-student/Downloads/${file.name}`);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -72,8 +85,8 @@ export default function CreateServer() {
       return;
     }
 
-    if (isoMethod === "local" && !isoFile) {
-      toast.error("Please select an ISO file");
+    if (isoMethod === "local" && !isoPath.trim()) {
+      toast.error("Please enter an ISO file path");
       return;
     }
 
@@ -82,13 +95,13 @@ export default function CreateServer() {
 
     try {
       // Handle ISO first
-      let isoPath = null;
+      let attachedIsoPath = null;
       if (isoMethod === "download") {
         const isoResponse = await vmService.downloadISO({ url: isoUrl });
-        isoPath = isoResponse.data.data.path;
+        attachedIsoPath = isoResponse.data.data.path;
       } else if (isoMethod === "local") {
-        // Use the local file path directly, no upload
-        isoPath = isoFile.path || isoFile.name;
+        // Use the ISO path directly - no upload needed
+        attachedIsoPath = isoPath;
       }
 
       // Create VM
@@ -98,7 +111,7 @@ export default function CreateServer() {
         cpu: parseInt(formData.cpu),
         ram: parseInt(formData.ram),
         storage: parseInt(formData.storage),
-        iso_path: isoPath,
+        iso_path: attachedIsoPath,
       };
 
       const response = await vmService.createVM(vmData);
@@ -226,36 +239,34 @@ export default function CreateServer() {
                   placeholder="https://releases.ubuntu.com/22.04/ubuntu-22.04.3-live-server-amd64.iso"
                 />
               ) : (
-                <div>
-                  <label className="block text-sm font-medium text-green-950 mb-2">
-                    Select ISO File *
-                  </label>
-                  <div className="flex items-center gap-3">
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-sm font-medium text-green-950 mb-2">
+                      Select ISO File *
+                    </label>
                     <input
                       ref={fileInputRef}
                       type="file"
                       accept=".iso"
-                      onChange={(e) => setIsoFile(e.target.files?.[0] || null)}
-                      className="flex-1 px-4 py-2 border border-gray-300 hover:border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors file:px-3 file:py-1 file:border-0 file:rounded file:bg-gray-300 file:text-gray-900 file:hover:bg-gray-400 file:cursor-pointer file:font-medium"
+                      onChange={handleFileSelect}
+                      style={{ display: "none" }}
                     />
                     <button
                       type="button"
-                      onClick={() => {
-                        setIsoFile(null);
-                        if (fileInputRef.current) {
-                          fileInputRef.current.value = "";
-                        }
-                      }}
-                      className="px-4 py-2 bg-red-800 hover:bg-red-900 text-white rounded-lg font-medium transition-colors"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
                     >
-                      Clear
+                      {isoFileName ? `✓ ${isoFileName}` : "Browse for ISO File"}
                     </button>
                   </div>
-                  {isoFile && (
-                    <p className="text-sm text-gray-700 mt-2">
-                      Selected: {isoFile.name}
-                    </p>
-                  )}
+                  <Input
+                    label="Full ISO Path"
+                    value={isoPath}
+                    onChange={(e) => setIsoPath(e.target.value)}
+                    placeholder="/home/it-student/Downloads/ubuntu-25.04-desktop-amd64.iso"
+                    type="text"
+                    disabled={false}
+                  />
                 </div>
               )}
             </div>

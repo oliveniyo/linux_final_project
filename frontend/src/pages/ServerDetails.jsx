@@ -16,6 +16,7 @@ import {
   LoadingSpinner,
   StatusBadge,
   Input,
+  ActivityLog,
 } from "../components";
 import toast from "react-hot-toast";
 import * as vmService from "../services/vmService";
@@ -64,7 +65,11 @@ export default function ServerDetails() {
     try {
       toast.loading("Starting server...", { id: "vm-action" });
       await vmService.startVM(id);
-      setVm({ ...vm, status: "running" });
+
+      // Fetch updated VM data to ensure status is correct
+      const response = await vmService.getVMById(id);
+      setVm(response.data.data);
+
       toast.success("Server started successfully", { id: "vm-action" });
     } catch (error) {
       toast.error("Failed to start server", { id: "vm-action" });
@@ -76,7 +81,11 @@ export default function ServerDetails() {
     try {
       toast.loading("Stopping server...", { id: "vm-action" });
       await vmService.stopVM(id);
-      setVm({ ...vm, status: "stopped" });
+
+      // Fetch updated VM data to ensure status is correct
+      const response = await vmService.getVMById(id);
+      setVm(response.data.data);
+
       toast.success("Server stopped successfully", { id: "vm-action" });
     } catch (error) {
       toast.error("Failed to stop server", { id: "vm-action" });
@@ -179,7 +188,7 @@ export default function ServerDetails() {
         </Card>
 
         {/* Server Info */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <div className="flex items-center justify-between">
               <div>
@@ -219,6 +228,22 @@ export default function ServerDetails() {
               <div className="bg-orange-100 p-4 rounded-lg">
                 <HiOutlineCube className="h-6 w-6 text-orange-600" />
               </div>
+            </div>
+          </Card>
+
+          <Card>
+            <div>
+              <p className="text-gray-700 text-sm">Created</p>
+              <p className="text-sm font-semibold text-green-950 mt-2">
+                {vm.created_at
+                  ? new Date(vm.created_at).toLocaleDateString()
+                  : "N/A"}
+              </p>
+              <p className="text-xs text-gray-600 mt-1">
+                {vm.created_at
+                  ? new Date(vm.created_at).toLocaleTimeString()
+                  : ""}
+              </p>
             </div>
           </Card>
         </div>
@@ -431,6 +456,11 @@ export default function ServerDetails() {
             </Card>
           </div>
         )}
+
+        {/* Activity Log */}
+        <div className="mb-8">
+          <ActivityLog vmId={id} />
+        </div>
       </div>
     </div>
   );

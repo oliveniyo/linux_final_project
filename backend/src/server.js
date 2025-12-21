@@ -9,6 +9,7 @@ import vmRoutes from "./routes/vmRoutes.js";
 import serviceRoutes from "./routes/serviceRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import isoRoutes from "./routes/isoRoutes.js";
+import activityRoutes from "./routes/activityRoutes.js";
 
 // Load environment variables
 dotenv.config();
@@ -32,6 +33,12 @@ app.use(
 );
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// Request logging middleware
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+  next();
+});
 
 // Initialize database
 initializeDatabase()
@@ -61,9 +68,8 @@ app.get("/api/health", (req, res) => {
 
 // API Routes
 app.use("/api/vms", vmRoutes);
-app.use("/api/vms/:vmId/services", serviceRoutes);
-app.use("/api/vms/:vmId/users", userRoutes);
 app.use("/api/isos", isoRoutes);
+app.use("/api/activities", activityRoutes);
 
 // 404 handler
 app.use((req, res) => {

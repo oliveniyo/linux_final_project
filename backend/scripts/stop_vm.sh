@@ -33,15 +33,28 @@ fi
 VM_STATE=$(VBoxManage showvminfo "$VM_NAME" --machinereadable | grep "^VMState=" | cut -d'"' -f2)
 
 if [ "$VM_STATE" != "running" ]; then
-    log "VM '$VM_NAME' is not running"
+    log "VM '$VM_NAME' is not running (state: $VM_STATE)"
     echo "{\"success\": true, \"message\": \"VM is already stopped\", \"status\": \"stopped\"}"
     exit 0
 fi
 
 log "Stopping VM: $VM_NAME"
+# First try graceful shutdown with ACPI power button
 VBoxManage controlvm "$VM_NAME" acpipowerbutton
 
-sleep 3
+# Wait for graceful shutdown
+sleep 5
+
+# Check if VM is still running
+VM_STATE=$(VBoxManage showvminfo "$VM_NAME" --machinereadable | grep "^VMState=" | cut -d'"' -f2)
+
+# If still running, force poweroff
+if [ "$VM_STATE" = "running" ]; then
+    log "VM still running, forcing poweroff..."
+    VBoxManage controlvm "$VM_NAME" poweroff
+    sleep 2
+fi
+
 log "✅ VM stopped successfully!"
 
 echo "{\"success\": true, \"name\": \"$VM_NAME\", \"message\": \"VM stopped successfully\", \"status\": \"stopped\"}"

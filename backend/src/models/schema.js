@@ -1,8 +1,8 @@
-import pool from '../config/database.js';
+import pool from "../config/database.js";
 
 /**
  * Initialize database tables
- * Creates 3 tables: instances, services, vm_users
+ * Creates 4 tables: instances, services, vm_users, activity_logs
  */
 export const initializeDatabase = async () => {
   try {
@@ -48,10 +48,22 @@ export const initializeDatabase = async () => {
       )
     `);
 
-    console.log('Database tables created successfully');
+    // Create activity_logs table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS activity_logs (
+        id SERIAL PRIMARY KEY,
+        instance_id INTEGER,
+        action VARCHAR(100) NOT NULL,
+        description TEXT NOT NULL,
+        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (instance_id) REFERENCES instances(id) ON DELETE SET NULL
+      )
+    `);
+
+    console.log("Database tables created successfully");
     return true;
   } catch (error) {
-    console.error('Error creating database tables:', error.message);
+    console.error("Error creating database tables:", error.message);
     throw error;
   }
 };
@@ -61,12 +73,13 @@ export const initializeDatabase = async () => {
  */
 export const dropAllTables = async () => {
   try {
-    await pool.query('DROP TABLE IF EXISTS vm_users CASCADE');
-    await pool.query('DROP TABLE IF EXISTS services CASCADE');
-    await pool.query('DROP TABLE IF EXISTS instances CASCADE');
-    console.log('All tables dropped successfully');
+    await pool.query("DROP TABLE IF EXISTS activity_logs CASCADE");
+    await pool.query("DROP TABLE IF EXISTS vm_users CASCADE");
+    await pool.query("DROP TABLE IF EXISTS services CASCADE");
+    await pool.query("DROP TABLE IF EXISTS instances CASCADE");
+    console.log("All tables dropped successfully");
   } catch (error) {
-    console.error('Error dropping tables:', error.message);
+    console.error("Error dropping tables:", error.message);
     throw error;
   }
 };

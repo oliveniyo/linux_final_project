@@ -1,7 +1,7 @@
-import express from 'express';
-import * as serviceController from '../controllers/serviceController.js';
+import express from "express";
+import * as serviceController from "../controllers/serviceController.js";
 
-const router = express.Router();
+const router = express.Router({ mergeParams: true });
 
 /**
  * Service Routes
@@ -9,15 +9,15 @@ const router = express.Router();
  */
 
 // Get all services for a VM
-router.get('/', serviceController.getServicesByVM);
+router.get("/", serviceController.getServicesByVM);
 
 // Install a service on a VM
-router.post('/', serviceController.installService);
+router.post("/", serviceController.installService);
 
 // Update service status
-router.put('/:serviceId', serviceController.updateServiceStatus);
+router.put("/:serviceId", serviceController.updateServiceStatus);
 
 // Delete a service
-router.delete('/:serviceId', serviceController.deleteService);
+router.delete("/:serviceId", serviceController.deleteService);
 
 export default router;

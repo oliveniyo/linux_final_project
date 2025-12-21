@@ -78,3 +78,13 @@ export const uploadISO = (formData) => {
     },
   });
 };
+
+// Get all activities
+export const getAllActivities = () => {
+  return api.get("/activities");
+};
+
+// Get activities for a specific VM
+export const getInstanceActivities = (vmId) => {
+  return api.get(`/activities/${vmId}`);
+};

@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import { HiOutlinePlus, HiOutlineSparkles } from "react-icons/hi2";
-import { Card, Button, EmptyState, LoadingSpinner } from "../components";
+import {
+  Card,
+  Button,
+  EmptyState,
+  LoadingSpinner,
+  ActivityLog,
+} from "../components";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import * as vmService from "../services/vmService";
@@ -183,6 +189,11 @@ export default function Dashboard() {
             </div>
           )}
         </Card>
+
+        {/* Activity Log */}
+        <div className="mb-8">
+          <ActivityLog />
+        </div>
       </div>
     </div>
   );
